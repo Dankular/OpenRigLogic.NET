@@ -7,7 +7,7 @@ internal static unsafe class Native
     private const string Lib = "openriglogic_c";
 
     [DllImport(Lib)] public static extern nint orl_last_error();
-    [DllImport(Lib)] public static extern nint orl_rig_load([MarshalAs(UnmanagedType.LPUTF8Str)] string path);
+    [DllImport(Lib)] public static extern nint orl_rig_load([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int quaternions);
     [DllImport(Lib)] public static extern void orl_rig_free(nint rig);
     [DllImport(Lib)] public static extern nint orl_instance_create(RigHandle rig);
     [DllImport(Lib)] public static extern void orl_instance_free(nint instance);

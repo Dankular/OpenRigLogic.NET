@@ -22,6 +22,16 @@ foreach (var v in new[] { 0f, 0.5f, 1f })
 Check(face.BlendShapeOutputs.Length == 1 && Math.Abs(face.BlendShapeOutputs[0] - 1f) < 0.01f, "blend shape weight");
 Check(face.JointOutputs.Length == 9, "9 outputs per joint");
 
+using (var quatRig = Rig.Load(args[0], quaternionJoints: true))
+using (var quatFace = quatRig.CreateInstance())
+{
+    quatFace.RawControls[0] = 1f;
+    quatFace.Calculate();
+    var q = quatFace.JointOutputs;
+    Check(quatRig.JointStride == 10 && q.Length == 10, "10 outputs per joint in quaternion mode");
+    Check(Math.Abs(q[0] - 2.5f) < 0.01f && Math.Abs(q[6] - 1f) < 0.01f, "quaternion mode: translation and identity rotation");
+}
+
 Check(rig.JointParent(0) == 0, "joint parent");
 Check(rig.NeutralTranslation(0) == new System.Numerics.Vector3(1, 2, 3), "neutral translation");
 Check(rig.Names(NameKind.Mesh).SequenceEqual(new[] { "head" }), "mesh name");

@@ -20,12 +20,20 @@ public sealed partial class Rig : IDisposable
 
     private Rig(RigHandle handle) => _handle = handle;
 
-    public static Rig Load(string path)
+    /// <param name="path">DNA file.</param>
+    /// <param name="quaternionJoints">
+    /// False: 9 values per joint (translation, Euler rotation, scale).
+    /// True: 10 values per joint (translation, quaternion xyzw, scale).
+    /// </param>
+    public static Rig Load(string path, bool quaternionJoints = false)
     {
-        var h = Native.orl_rig_load(path);
+        var h = Native.orl_rig_load(path, quaternionJoints ? 1 : 0);
         if (h == 0) throw new InvalidDataException($"Could not load '{path}': {Native.LastError()}");
-        return new Rig(new RigHandle(h));
+        return new Rig(new RigHandle(h)) { JointStride = quaternionJoints ? 10 : 9 };
     }
+
+    /// <summary>Values per joint in <see cref="RigInstance.JointOutputs"/>.</summary>
+    public int JointStride { get; private init; }
 
     public int LodCount => Native.orl_lod_count(_handle);
 

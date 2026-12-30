@@ -30,7 +30,7 @@ struct orl_instance {
 
 ORL_API const char* orl_last_error() { return lastError.c_str(); }
 
-ORL_API orl_rig* orl_rig_load(const char* path) {
+ORL_API orl_rig* orl_rig_load(const char* path, int32_t quaternions) {
     try {
         std::unique_ptr<orl_rig> rig(new orl_rig());
         rig->stream = rl4::makeScoped<rl4::FileStream>(path, rl4::FileStream::AccessMode::Read,
@@ -41,7 +41,9 @@ ORL_API orl_rig* orl_rig_load(const char* path) {
             fail(rl4::Status::get().message);
             return nullptr;
         }
-        rig->logic = rl4::makeScoped<rl4::RigLogic>(rig->reader.get());
+        rl4::Configuration config;
+        if (quaternions != 0) config.rotationType = rl4::RotationType::Quaternions;
+        rig->logic = rl4::makeScoped<rl4::RigLogic>(rig->reader.get(), config);
         if (!rig->logic) {
             fail("RigLogic creation failed");
             return nullptr;
