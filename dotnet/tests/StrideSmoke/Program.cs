@@ -1,6 +1,7 @@
 using OpenRigLogic;
 using OpenRigLogic.Stride;
 using Stride.Core.Mathematics;
+using Stride.Engine;
 using Stride.Rendering;
 
 static void Check(bool ok, string what)
@@ -44,3 +45,22 @@ poser.Apply(face.JointOutputs);
 var jaw = skeleton.NodeTransformations[1].Transform;
 Check(poser.MatchedJoints == 1 && Near(jaw.Position, new Vector3(0.035f, 0.02f, 0.03f)), "jaw node moved by the DNA delta");
 Check(Near(jaw.Scale, Vector3.One), "scale unchanged");
+
+// Blend shape weights must land on the model's morph target of the same (or renamed) name.
+var mesh = new Stride.Rendering.Mesh
+{
+    MorphTargets = MeshMorphData.Create(3, new[] { "other", "jaw_shape" },
+        new[] { MeshMorphEntry.Create(2, 1, new Vector3(0, 0.5f, 0), Vector3.Zero, Vector3.Zero) }),
+};
+var component = new ModelComponent { Model = new Model { mesh } };
+var morphs = new MorphPoser(component, rig);
+face.RawControls[0] = 0.5f;
+face.Calculate();
+morphs.Apply(face.BlendShapeOutputs);
+var slot = component.FindMorphTarget("jaw_shape");
+Check(morphs.MatchedShapes == 1 && MathF.Abs(component.GetMorphWeight(slot) - 0.5f) < 1e-5f, "morph weight set from the DNA channel");
+Check(component.GetMorphWeight(component.FindMorphTarget("other")) == 0, "unrelated morph target untouched");
+var renamed = new MorphPoser(component, rig, _ => "other");
+renamed.Apply(face.BlendShapeOutputs);
+Check(renamed.MatchedShapes == 1 && component.GetMorphWeight(component.FindMorphTarget("other")) == 0.5f, "renamed channel");
+Check(new MorphPoser(component, rig, _ => "absent").Unmatched.Count == 1, "unmatched channel reported");

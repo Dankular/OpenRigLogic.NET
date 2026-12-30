@@ -159,7 +159,7 @@ You can find the OpenRigLogic documentation [here](https://EpicGames.github.io/O
 This fork adds [`dotnet/`](dotnet/README.md) on the `dotnet-binding` branch:
 
 - **OpenRigLogic.Net** (.NET 8): load DNA files, set controls and LOD, read joint (Euler or quaternion), blend shape and animated map outputs, and read the skeleton, meshes, skin weights and blend shape deltas.
-- **OpenRigLogic.Stride** (.NET 10, Stride 4.4): `RigDriver` drives a skinned model's joints from a DNA file, fitting axis order and units to the imported skeleton. It does not drive blend shapes.
+- **OpenRigLogic.Stride** (.NET 10, Stride 4.5.12-beta): `RigDriver` drives a skinned model's joints and morph targets from a DNA file, fitting axis order and units to the imported skeleton. Morph targets are matched by name and must be in the imported model.
 
 Tested on Linux with synthetic data only; not yet with a real MetaHuman DNA or inside a running Stride game.
 

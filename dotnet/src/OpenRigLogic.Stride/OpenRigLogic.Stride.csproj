@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Stride.Engine" Version="4.4.*" />
+    <PackageReference Include="Stride.Engine" Version="4.5.12-beta" />
     <ProjectReference Include="../OpenRigLogic.Net/OpenRigLogic.Net.csproj" />
   </ItemGroup>
 </Project>
